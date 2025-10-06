@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Test Tốc Độ Mạng (Offline)</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f2027, #2c5364, #1c92d2, #f2fcfe);
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: bgMove 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgMove {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    h1 {
+      color: #fff;
+      text-shadow: 0 2px 16px #1c92d2, 0 0 8px #fff;
+      font-size: 2.5rem;
+      margin-bottom: 32px;
+      letter-spacing: 2px;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 2px 16px #1c92d2, 0 0 8px #fff; }
+      to { text-shadow: 0 4px 32px #00c6ff, 0 0 16px #fff; }
+    }
+
+    button {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: #fff;
+      border: none;
+      border-radius: 32px;
+      padding: 16px 40px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 24px rgba(0, 198, 255, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-bottom: 32px;
+      outline: none;
+      animation: pulse 1.5s infinite;
+    }
+
+    button:hover {
+      transform: scale(1.07);
+      box-shadow: 0 8px 32px rgba(0, 198, 255, 0.5);
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 4px 24px rgba(0,198,255,0.3); }
+      50% { box-shadow: 0 8px 40px rgba(0,198,255,0.6); }
+      100% { box-shadow: 0 4px 24px rgba(0,198,255,0.3); }
+    }
+
+    .result {
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 32px 40px;
+      color: #fff;
+      font-size: 1.3rem;
+      min-width: 340px;
+      min-height: 120px;
+      box-shadow: 0 2px 24px rgba(44,83,100,0.2);
+      white-space: pre-line;
+      margin-top: 8px;
+      backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255,255,255,0.25);
+      animation: fadeIn 1s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(24px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <h1>⚡ Kiểm Tra Tốc Độ Mạng</h1>
+  <button onclick="startTest()">Bắt đầu kiểm tra</button>
+  <div class="result" id="output">Nhấn nút để bắt đầu...</div>
+
+  <script>
+    const output = document.getElementById("output");
+
+    function log(msg) {
+      output.innerHTML = msg;
+    }
+
+    async function testPing() {
+      const start = performance.now();
+      await fetch("/ping?" + Math.random());
+      const ms = (performance.now() - start).toFixed(2);
+      return ms;
+    }
+
+    async function testDownload() {
+      const start = performance.now();
+      const response = await fetch("/download?" + Math.random());
+      const blob = await response.blob();
+      const seconds = (performance.now() - start) / 1000;
+      const mb = blob.size / (1024 * 1024);
+      const speed = (mb / seconds).toFixed(2);
+      return speed;
+    }
+
+    async function testUpload() {
+      const sizeMB = 10; // gửi 10MB
+      const data = new Uint8Array(sizeMB * 1024 * 1024);
+      const start = performance.now();
+      await fetch("/upload", { method: "POST", body: data });
+      const seconds = (performance.now() - start) / 1000;
+      const speed = (sizeMB / seconds).toFixed(2);
+      return speed;
+    }
+
+    async function startTest() {
+      log("🔄 Đang kiểm tra Ping...");
+      const ping = await testPing();
+      log(`🏓 Ping: ${ping} ms\n\n🔄 Đang kiểm tra Download...`);
+      const download = await testDownload();
+      log(`🏓 Ping: ${ping} ms\n⬇️ Download: ${download} MB/s\n\n🔄 Đang kiểm tra Upload...`);
+      const upload = await testUpload();
+      log(`✅ Kết quả cuối cùng:\n🏓 Ping: ${ping} ms\n⬇️ Download: ${download} MB/s\n⬆️ Upload: ${upload} MB/s`);
+    }
+  </script>
+</body>
+</html>
